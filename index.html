@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profit Calculator // NiloTech</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:'Fira Code',monospace;background:#0a0a0f;color:#e0e0e0;min-height:100vh}
+        ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:#0a0a0f}::-webkit-scrollbar-thumb{background:#00ff41;border-radius:3px}
+        #matrix{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;opacity:.06;pointer-events:none}
+        .scanlines{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1000;background:repeating-linear-gradient(0deg,rgba(0,0,0,.1),rgba(0,0,0,.1)1px,transparent 1px,transparent 2px)}
+        .neon-green{color:#00ff41;text-shadow:0 0 5px #00ff41,0 0 10px #00ff41,0 0 20px #00ff41}
+        .neon-cyan{color:#00ffff;text-shadow:0 0 5px #00ffff,0 0 10px #00ffff}
+        .neon-purple{color:#bf00ff;text-shadow:0 0 5px #bf00ff,0 0 10px #bf00ff}
+        .neon-red{color:#ff0040;text-shadow:0 0 5px #ff0040,0 0 10px #ff0040}
+        .terminal{background:rgba(10,10,15,.95);border:1px solid #00ff41;border-radius:12px;overflow:hidden;box-shadow:0 0 20px rgba(0,255,65,.1)}
+        .terminal-header{background:#1a1a2e;padding:10px 16px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #00ff41}
+        .terminal-dot{width:12px;height:12px;border-radius:50%}
+        .terminal-title{font-size:12px;color:#00ff41;margin-left:8px;opacity:.7}
+        .terminal-body{padding:20px}
+        .input-cyber{background:#0a0a0f;border:1px solid #1a3a1a;border-radius:8px;padding:12px 16px;color:#00ff41;font-family:'Fira Code',monospace;font-size:14px;width:100%;transition:all .3s;outline:none}
+        .input-cyber:focus{border-color:#00ff41;box-shadow:0 0 15px rgba(0,255,65,.2)}
+        .input-cyber::placeholder{color:#1a4a1a}
+        .btn-cyber{background:linear-gradient(135deg,#00ff41,#00cc33);color:#0a0a0f;border:none;padding:14px 28px;border-radius:8px;font-family:'Orbitron',sans-serif;font-weight:700;font-size:14px;cursor:pointer;transition:all .3s;text-transform:uppercase;letter-spacing:2px}
+        .btn-cyber:hover{transform:translateY(-2px);box-shadow:0 0 30px rgba(0,255,65,.4)}
+        .btn-cyber:active{transform:translateY(0)}
+        .result-card{background:rgba(0,255,65,.05);border:1px solid rgba(0,255,65,.2);border-radius:12px;padding:20px;transition:all .3s}
+        .result-card:hover{border-color:#00ff41;box-shadow:0 0 20px rgba(0,255,65,.2)}
+        .profit-bar{height:8px;background:#1a1a2e;border-radius:4px;overflow:hidden}
+        .profit-fill{height:100%;border-radius:4px;transition:width 1s ease}
+        .glow-text{text-shadow:0 0 10px currentColor,0 0 20px currentColor}
+        @keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+        .pulse{animation:pulse 2s infinite}
+        @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+        .float{animation:float 3s ease-in-out infinite}
+        select{background:#0a0a0f;border:1px solid #1a3a1a;border-radius:8px;padding:12px 16px;color:#00ff41;font-family:'Fira Code',monospace;font-size:14px;width:100%;outline:none;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2300ff41' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+        select:focus{border-color:#00ff41;box-shadow:0 0 15px rgba(0,255,65,.2)}
+        option{background:#0a0a0f;color:#00ff41}
+    </style>
+</head>
+<body>
+    <canvas id="matrix"></canvas>
+    <div class="scanlines"></div>
+    
+    <div class="relative z-10 min-h-screen">
+        <!-- Header -->
+        <header class="border-b border-green-900/30 bg-black/80 backdrop-blur-md">
+            <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <span class="text-2xl neon-green">⟨/⟩</span>
+                    <span class="text-lg neon-cyan" style="font-family:'Orbitron',sans-serif">NILOTECH</span>
+                </div>
+                <span class="text-xs text-green-700">PROFIT CALCULATOR v1.0</span>
+            </div>
+        </header>
+
+        <main class="max-w-6xl mx-auto px-4 py-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Input Section -->
+                <div class="terminal float">
+                    <div class="terminal-header">
+                        <div class="terminal-dot bg-red-500"></div>
+                        <div class="terminal-dot bg-yellow-500"></div>
+                        <div class="terminal-dot bg-green-500"></div>
+                        <span class="terminal-title">calculator --input</span>
+                    </div>
+                    <div class="terminal-body space-y-5">
+                        <div>
+                            <label class="text-xs text-green-600 mb-2 block">// PRODUCT NAME</label>
+                            <input type="text" id="productName" class="input-cyber" placeholder="e.g., Phone Case, Lip Tint..." value="Phone Case">
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="text-xs text-green-600 mb-2 block">// BUY PRICE (₱)</label>
+                                <input type="number" id="buyPrice" class="input-cyber" placeholder="50" value="50">
+                            </div>
+                            <div>
+                                <label class="text-xs text-green-600 mb-2 block">// SELL PRICE (₱)</label>
+                                <input type="number" id="sellPrice" class="input-cyber" placeholder="200" value="200">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="text-xs text-green-600 mb-2 block">// QUANTITY</label>
+                                <input type="number" id="quantity" class="input-cyber" placeholder="100" value="100">
+                            </div>
+                            <div>
+                                <label class="text-xs text-green-600 mb-2 block">// PLATFORM FEE (%)</label>
+                                <select id="platformFee" class="input-cyber">
+                                    <option value="5">Shopee (5%)</option>
+                                    <option value="8">Lazada (8%)</option>
+                                    <option value="10">TikTok Shop (10%)</option>
+                                    <option value="15">Facebook Marketplace (15%)</option>
+                                    <option value="0">Direct Sale (0%)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="text-xs text-green-600 mb-2 block">// SHIPPING COST (₱)</label>
+                                <input type="number" id="shippingCost" class="input-cyber" placeholder="50" value="50">
+                            </div>
+                            <div>
+                                <label class="text-xs text-green-600 mb-2 block">// MONTHS TO SELL</label>
+                                <input type="number" id="months" class="input-cyber" placeholder="1" value="1" min="1">
+                            </div>
+                        </div>
+                        <button onclick="calculate()" class="btn-cyber w-full mt-4">
+                            ⚡ CALCULATE PROFIT
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Results Section -->
+                <div class="space-y-6">
+                    <!-- Quick Stats -->
+                    <div class="terminal">
+                        <div class="terminal-header">
+                            <div class="terminal-dot bg-red-500"></div>
+                            <div class="terminal-dot bg-yellow-500"></div>
+                            <div class="terminal-dot bg-green-500"></div>
+                            <span class="terminal-title">result --summary</span>
+                        </div>
+                        <div class="terminal-body">
+                            <div id="results" class="space-y-4">
+                                <div class="text-center py-8 text-green-700">
+                                    <p class="text-lg">Enter values and click Calculate</p>
+                                    <p class="text-sm mt-2 pulse">Awaiting input...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Breakdown -->
+                    <div class="terminal" id="breakdownSection" style="display:none">
+                        <div class="terminal-header">
+                            <div class="terminal-dot bg-red-500"></div>
+                            <div class="terminal-dot bg-yellow-500"></div>
+                            <div class="terminal-dot bg-green-500"></div>
+                            <span class="terminal-title">breakdown --detailed</span>
+                        </div>
+                        <div class="terminal-body">
+                            <div id="breakdown" class="space-y-3"></div>
+                        </div>
+                    </div>
+
+                    <!-- Product Comparison -->
+                    <div class="terminal" id="comparisonSection" style="display:none">
+                        <div class="terminal-header">
+                            <div class="terminal-dot bg-red-500"></div>
+                            <div class="terminal-dot bg-yellow-500"></div>
+                            <div class="terminal-dot bg-green-500"></div>
+                            <span class="terminal-title">compare --products</span>
+                        </div>
+                        <div class="terminal-body">
+                            <div id="comparison" class="space-y-3"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Preset Products -->
+            <div class="terminal mt-8">
+                <div class="terminal-header">
+                    <div class="terminal-dot bg-red-500"></div>
+                    <div class="terminal-dot bg-yellow-500"></div>
+                    <div class="terminal-dot bg-green-500"></div>
+                    <span class="terminal-title">presets --popular-products</span>
+                </div>
+                <div class="terminal-body">
+                    <p class="text-xs text-green-600 mb-4">// CLICK TO AUTO-FILL</p>
+                    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3" id="presets"></div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="border-t border-green-900/30 mt-8 py-4 text-center">
+            <p class="text-gray-600 text-xs">© 2026 NiloTech · Built with 💚 · Powered by Docker</p>
+        </footer>
+    </div>
+
+    <script>
+        // Matrix Rain
+        const canvas=document.getElementById('matrix'),ctx=canvas.getContext('2d');
+        canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+        const chars='アイウエオカキクケコサシスセソタチツテト0123456789ABCDEF';
+        const fontSize=14,columns=canvas.width/fontSize,drops=Array(Math.floor(columns)).fill(1);
+        function drawMatrix(){ctx.fillStyle='rgba(10,10,15,0.05)';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#00ff41';ctx.font=fontSize+'px Fira Code';for(let i=0;i<drops.length;i++){const text=chars[Math.floor(Math.random()*chars.length)];ctx.fillText(text,i*fontSize,drops[i]*fontSize);if(drops[i]*fontSize>canvas.height&&Math.random()>0.975)drops[i]=0;drops[i]++;}}
+        setInterval(drawMatrix,50);
+
+        // Preset Products
+        const presets=[
+            {name:'Phone Case',buy:50,sell:200,qty:100,ship:50},
+            {name:'Lip Tint',buy:25,sell:150,qty:200,ship:40},
+            {name:'Screen Protector',buy:15,sell:100,qty:300,ship:30},
+            {name:'LED Ring Light',buy:150,sell:500,qty:50,ship:80},
+            {name:'Wireless Earbuds',buy:200,sell:800,qty:30,ship:60},
+            {name:'Hair Clip Set',buy:20,sell:120,qty:150,ship:35},
+            {name:'USB Cable',buy:25,sell:120,qty:200,ship:30},
+            {name:'Power Bank',buy:180,sell:600,qty:40,ship:70},
+            {name:'Watch',buy:150,sell:500,qty:60,ship:60},
+            {name:'Sunglasses',buy:50,sell:250,qty:80,ship:40},
+            {name:'Face Serum',buy:60,sell:280,qty:100,ship:45},
+            {name:'Kitchen Tool Set',buy:80,sell:350,qty:50,ship:80},
+        ];
+
+        function loadPresets(){
+            const container=document.getElementById('presets');
+            container.innerHTML=presets.map(p=>`
+                <button onclick="applyPreset('${p.name}',${p.buy},${p.sell},${p.qty},${p.ship})" 
+                    class="p-3 border border-green-900/30 rounded-lg hover:border-green-400 hover:bg-green-500/5 transition text-left">
+                    <p class="text-green-400 text-xs font-bold">${p.name}</p>
+                    <p class="text-gray-600 text-[10px]">Buy ₱${p.buy} → Sell ₱${p.sell}</p>
+                </button>
+            `).join('');
+        }
+
+        function applyPreset(name,buy,sell,qty,ship){
+            document.getElementById('productName').value=name;
+            document.getElementById('buyPrice').value=buy;
+            document.getElementById('sellPrice').value=sell;
+            document.getElementById('quantity').value=qty;
+            document.getElementById('shippingCost').value=ship;
+            calculate();
+        }
+
+        function calculate(){
+            const name=document.getElementById('productName').value||'Product';
+            const buy=parseFloat(document.getElementById('buyPrice').value)||0;
+            const sell=parseFloat(document.getElementById('sellPrice').value)||0;
+            const qty=parseInt(document.getElementById('quantity').value)||0;
+            const fee=parseFloat(document.getElementById('platformFee').value)||0;
+            const ship=parseFloat(document.getElementById('shippingCost').value)||0;
+            const months=parseInt(document.getElementById('months').value)||1;
+
+            const totalCost=buy*qty;
+            const totalRevenue=sell*qty;
+            const platformFee=totalRevenue*(fee/100);
+            const totalShipping=ship*qty;
+            const totalExpenses=totalCost+platformFee+totalShipping;
+            const totalProfit=totalRevenue-totalExpenses;
+            const profitPerItem=sell-buy-(sell*fee/100)-ship;
+            const profitMargin=((totalProfit/totalRevenue)*100).toFixed(1);
+            const roi=((totalProfit/totalCost)*100).toFixed(1);
+            const monthlyProfit=totalProfit/months;
+            const dailyProfit=monthlyProfit/30;
+            const breakEven=Math.ceil(totalCost/profitPerItem);
+
+            // Results
+            document.getElementById('results').innerHTML=`
+                <div class="text-center">
+                    <p class="text-xs text-green-600 mb-1">TOTAL PROFIT</p>
+                    <p class="text-4xl font-bold ${totalProfit>=0?'neon-green':'neon-red'} glow-text" style="font-family:'Orbitron',sans-serif">
+                        ₱${totalProfit.toLocaleString()}
+                    </p>
+                    <p class="text-sm ${parseFloat(profitMargin)>=50?'text-green-400':'text-yellow-400'} mt-2">
+                        ${parseFloat(profitMargin)>=50?'🔥 HIGH PROFIT':'📊 MODERATE'} • ${profitMargin}% margin
+                    </p>
+                </div>
+                <div class="grid grid-cols-3 gap-3 mt-4">
+                    <div class="result-card text-center">
+                        <p class="text-[10px] text-gray-500">DAILY</p>
+                        <p class="text-lg font-bold neon-cyan">₱${Math.round(dailyProfit).toLocaleString()}</p>
+                    </div>
+                    <div class="result-card text-center">
+                        <p class="text-[10px] text-gray-500">MONTHLY</p>
+                        <p class="text-lg font-bold neon-green">₱${Math.round(monthlyProfit).toLocaleString()}</p>
+                    </div>
+                    <div class="result-card text-center">
+                        <p class="text-[10px] text-gray-500">ROI</p>
+                        <p class="text-lg font-bold neon-purple">${roi}%</p>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <div class="flex justify-between text-xs mb-1">
+                        <span class="text-gray-500">Profit Margin</span>
+                        <span class="text-green-400">${profitMargin}%</span>
+                    </div>
+                    <div class="profit-bar">
+                        <div class="profit-fill" style="width:${Math.min(100,Math.abs(profitMargin))}%;background:linear-gradient(90deg,${parseFloat(profitMargin)>=50?'#00ff41,#00ffff':'#ff0040,#ff6600'})"></div>
+                    </div>
+                </div>
+            `;
+
+            // Breakdown
+            document.getElementById('breakdownSection').style.display='block';
+            document.getElementById('breakdown').innerHTML=`
+                <div class="flex justify-between p-2 border border-green-900/20 rounded">
+                    <span class="text-gray-400 text-xs">📦 Total Cost (${qty} × ₱${buy})</span>
+                    <span class="text-red-400 text-xs">-₱${totalCost.toLocaleString()}</span>
+                </div>
+                <div class="flex justify-between p-2 border border-green-900/20 rounded">
+                    <span class="text-gray-400 text-xs">💰 Total Revenue (${qty} × ₱${sell})</span>
+                    <span class="text-green-400 text-xs">+₱${totalRevenue.toLocaleString()}</span>
+                </div>
+                <div class="flex justify-between p-2 border border-green-900/20 rounded">
+                    <span class="text-gray-400 text-xs">🏪 Platform Fee (${fee}%)</span>
+                    <span class="text-yellow-400 text-xs">-₱${platformFee.toLocaleString()}</span>
+                </div>
+                <div class="flex justify-between p-2 border border-green-900/20 rounded">
+                    <span class="text-gray-400 text-xs">🚚 Shipping (${qty} × ₱${ship})</span>
+                    <span class="text-yellow-400 text-xs">-₱${totalShipping.toLocaleString()}</span>
+                </div>
+                <div class="flex justify-between p-2 border border-green-900/20 rounded font-bold">
+                    <span class="text-green-400 text-xs">Net Profit</span>
+                    <span class="${totalProfit>=0?'text-green-400':'text-red-400'} text-xs">₱${totalProfit.toLocaleString()}</span>
+                </div>
+                <div class="flex justify-between p-2 border border-green-900/20 rounded">
+                    <span class="text-gray-400 text-xs">⏱️ Break-even point</span>
+                    <span class="text-cyan-400 text-xs">${breakEven} units</span>
+                </div>
+            `;
+
+            // Comparison
+            document.getElementById('comparisonSection').style.display='block';
+            const platforms=[
+                {name:'Shopee',fee:5,color:'text-orange-400'},
+                {name:'Lazada',fee:8,color:'text-blue-400'},
+                {name:'TikTok Shop',fee:10,color:'text-pink-400'},
+                {name:'Direct Sale',fee:0,color:'text-green-400'},
+            ];
+            document.getElementById('comparison').innerHTML=platforms.map(p=>{
+                const profit=sell-buy-(sell*p.fee/100)-ship;
+                const profitTotal=profit*qty;
+                const barWidth=Math.max(5,Math.min(100,(profitTotal/totalRevenue)*100));
+                return `
+                    <div class="p-2 border border-green-900/20 rounded">
+                        <div class="flex justify-between mb-1">
+                            <span class="${p.color} text-xs font-bold">${p.name} (${p.fee}%)</span>
+                            <span class="text-green-400 text-xs">₱${Math.round(profitTotal).toLocaleString()}</span>
+                        </div>
+                        <div class="profit-bar">
+                            <div class="profit-fill" style="width:${barWidth}%;background:${p.fee<=5?'#00ff41':p.fee<=8?'#00ffff':'#ff0040'}"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        loadPresets();
+    </script>
+</body>
+</html>
